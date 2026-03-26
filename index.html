@@ -7,6 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <style>
   :root {
     --bg: #0B0F1A;
@@ -339,7 +341,7 @@
       <div class="kpi-sub"><span class="down">-15.3%</span> vs 2025 Q1 (12,848)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">그룹 활성화율</div>
+      <div class="kpi-label">Clinic/Lab 정보 입력률</div>
       <div class="kpi-value">62.3%</div>
       <div class="kpi-sub">128,155 / 205,730</div>
     </div>
@@ -347,6 +349,21 @@
       <div class="kpi-label">스캐너 연결률</div>
       <div class="kpi-value">51.7%</div>
       <div class="kpi-sub">106,361명 (최소 1회 이상)</div>
+    </div>
+  </div>
+
+  <!-- World Map -->
+  <div class="chart-grid">
+    <div class="chart-card full">
+      <div class="chart-title">세계 가입자 분포 지도</div>
+      <div class="chart-subtitle">Group Country 기준 | 색상이 진할수록 가입자 수가 많음 (212개국)</div>
+      <div id="worldMap" style="width:100%;height:520px;position:relative;"></div>
+      <div id="mapTooltip" style="position:fixed;background:#1e293b;color:#e2e8f0;padding:10px 14px;border-radius:8px;font-size:13px;pointer-events:none;display:none;z-index:1000;border:1px solid rgba(255,255,255,0.1);box-shadow:0 4px 12px rgba(0,0,0,0.4);"></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;justify-content:center;">
+        <span style="font-size:11px;color:var(--text-dim);">0</span>
+        <div style="width:240px;height:10px;border-radius:5px;background:linear-gradient(90deg,#1a1a2e,#1B3A5C,#2563EB,#3B82F6,#60A5FA,#93C5FD);"></div>
+        <span style="font-size:11px;color:var(--text-dim);">28,668 (US)</span>
+      </div>
     </div>
   </div>
 
@@ -409,7 +426,7 @@
     <div class="chart-card">
       <div class="chart-title">가입자 구성 분석</div>
       <div class="chart-subtitle">유형별, 활성화, 마케팅 수신 동의 현황</div>
-      <div class="chart-container tall" style="display:flex; flex-direction:column; gap:16px; justify-content:center;">
+      <div style="display:flex; flex-direction:column; gap:16px; padding:16px 0;">
         <div>
           <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;">
             <span>Clinic vs Lab</span>
@@ -424,7 +441,7 @@
         </div>
         <div>
           <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;">
-            <span>그룹 활성화</span>
+            <span>Clinic/Lab 정보 입력</span>
             <span><strong style="color:var(--green)">62.3%</strong> Yes / <strong style="color:var(--text-dim)">37.7%</strong> No</span>
           </div>
           <div class="bar-bg" style="height:24px;border-radius:12px;">
@@ -474,6 +491,160 @@
     </div>
   </div>
 
+  <!-- Recent Activity Analysis -->
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">최근 접속 유저 분석 (Active Users)</div>
+      <div class="chart-subtitle">기준일 2026.03.25 | 마지막 로그인 기준 구간별 잔존율</div>
+      <div class="chart-container tall">
+        <canvas id="retentionChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Clinic vs Lab 접속 활동 비교</div>
+      <div class="chart-subtitle">유형별 30일/90일/365일 활성 유저 비율</div>
+      <div style="display:flex;flex-direction:column;gap:24px;padding:20px 0;">
+        <!-- 30-day -->
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:12px;">최근 30일 접속 (MAU)</div>
+          <div style="display:flex;gap:16px;align-items:center;">
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span style="color:var(--accent)">Clinic</span><span>67,321명 <strong>45.9%</strong></span></div>
+              <div class="bar-bg" style="height:20px;border-radius:10px;"><div style="width:45.9%;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),#60a5fa);"></div></div>
+            </div>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span style="color:var(--accent2)">Lab</span><span>28,622명 <strong>48.5%</strong></span></div>
+              <div class="bar-bg" style="height:20px;border-radius:10px;"><div style="width:48.5%;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent2),#a78bfa);"></div></div>
+            </div>
+          </div>
+        </div>
+        <!-- 90-day -->
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:12px;">최근 90일 접속 (QAU)</div>
+          <div style="display:flex;gap:16px;align-items:center;">
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span style="color:var(--accent)">Clinic</span><span>78,840명 <strong>53.7%</strong></span></div>
+              <div class="bar-bg" style="height:20px;border-radius:10px;"><div style="width:53.7%;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),#60a5fa);"></div></div>
+            </div>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span style="color:var(--accent2)">Lab</span><span>33,578명 <strong>56.9%</strong></span></div>
+              <div class="bar-bg" style="height:20px;border-radius:10px;"><div style="width:56.9%;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent2),#a78bfa);"></div></div>
+            </div>
+          </div>
+        </div>
+        <!-- 365-day -->
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:12px;">최근 1년 접속</div>
+          <div style="display:flex;gap:16px;align-items:center;">
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span style="color:var(--accent)">Clinic</span><span>107,071명 <strong>73.0%</strong></span></div>
+              <div class="bar-bg" style="height:20px;border-radius:10px;"><div style="width:73.0%;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),#60a5fa);"></div></div>
+            </div>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span style="color:var(--accent2)">Lab</span><span>44,743명 <strong>75.8%</strong></span></div>
+              <div class="bar-bg" style="height:20px;border-radius:10px;"><div style="width:75.8%;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent2),#a78bfa);"></div></div>
+            </div>
+          </div>
+        </div>
+        <!-- Region summary -->
+        <div style="margin-top:8px;padding-top:16px;border-top:1px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--text-dim);">지역별 30일 접속률</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <span style="background:rgba(59,130,246,0.15);padding:4px 12px;border-radius:20px;font-size:12px;">Europe <strong>57.1%</strong></span>
+            <span style="background:rgba(139,92,246,0.15);padding:4px 12px;border-radius:20px;font-size:12px;">Russia&CIS <strong>53.9%</strong></span>
+            <span style="background:rgba(6,182,212,0.15);padding:4px 12px;border-radius:20px;font-size:12px;">N.America <strong>44.5%</strong></span>
+            <span style="background:rgba(16,185,129,0.15);padding:4px 12px;border-radius:20px;font-size:12px;">Asia Pac. <strong>41.6%</strong></span>
+            <span style="background:rgba(245,158,11,0.15);padding:4px 12px;border-radius:20px;font-size:12px;">ME&Africa <strong>38.1%</strong></span>
+            <span style="background:rgba(239,68,68,0.15);padding:4px 12px;border-radius:20px;font-size:12px;">S.America <strong>35.0%</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Country Field Comparison -->
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Group / User / IP Country 비교 (Top 15)</div>
+      <div class="chart-subtitle">3가지 Country 필드별 가입자 수 비교 | IP Country는 87.0% 커버리지</div>
+      <div class="chart-container tall">
+        <canvas id="countryCompareChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Country 필드 불일치 분석</div>
+      <div class="chart-subtitle">Group Country 기준 User/IP Country와의 차이</div>
+      <div style="display:flex;flex-direction:column;gap:14px;padding:10px 0;">
+        <!-- Coverage -->
+        <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border-radius:12px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px;">데이터 커버리지</div>
+          <div style="display:flex;gap:12px;">
+            <div style="flex:1;text-align:center;padding:8px;background:rgba(59,130,246,0.1);border-radius:8px;">
+              <div style="font-size:11px;color:var(--text-dim);">Group Country</div>
+              <div style="font-size:20px;font-weight:700;color:var(--accent);">100%</div>
+              <div style="font-size:10px;color:var(--text-dim);">212개국</div>
+            </div>
+            <div style="flex:1;text-align:center;padding:8px;background:rgba(139,92,246,0.1);border-radius:8px;">
+              <div style="font-size:11px;color:var(--text-dim);">User Country</div>
+              <div style="font-size:20px;font-weight:700;color:var(--accent2);">100%</div>
+              <div style="font-size:10px;color:var(--text-dim);">218개국</div>
+            </div>
+            <div style="flex:1;text-align:center;padding:8px;background:rgba(6,182,212,0.1);border-radius:8px;">
+              <div style="font-size:11px;color:var(--text-dim);">IP Country</div>
+              <div style="font-size:20px;font-weight:700;color:var(--accent3);">87.0%</div>
+              <div style="font-size:10px;color:var(--text-dim);">192개국</div>
+            </div>
+          </div>
+        </div>
+        <!-- Mismatch -->
+        <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border-radius:12px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px;">불일치율</div>
+          <div style="display:flex;gap:16px;">
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span>Group = User</span><span style="color:var(--green)"><strong>97.1%</strong> 일치</span></div>
+              <div class="bar-bg" style="height:16px;border-radius:8px;"><div style="display:flex;height:100%;border-radius:8px;overflow:hidden;"><div style="width:97.1%;background:var(--green);"></div><div style="width:2.9%;background:rgba(239,68,68,0.6);"></div></div></div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:3px;">불일치: 5,993명 (2.9%)</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;margin-top:10px;">
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span>Group = IP</span><span style="color:var(--accent4)"><strong>94.7%</strong> 일치</span></div>
+              <div class="bar-bg" style="height:16px;border-radius:8px;"><div style="display:flex;height:100%;border-radius:8px;overflow:hidden;"><div style="width:94.7%;background:var(--accent4);"></div><div style="width:5.3%;background:rgba(239,68,68,0.6);"></div></div></div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:3px;">불일치: 9,511명 (5.3%) — IP 있는 건 대상</div>
+            </div>
+          </div>
+        </div>
+        <!-- Key mismatches -->
+        <div style="padding:14px 16px;background:rgba(255,255,255,0.03);border-radius:12px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">주요 불일치 패턴</div>
+          <div style="font-size:12px;line-height:1.8;color:var(--text-dim);">
+            <div><span style="color:var(--accent);">Group ≠ User:</span> 중국→공란(1,225), 미국→한국(610), 한국→미국(182)</div>
+            <div><span style="color:var(--accent3);">Group ≠ IP:</span> 이란→미국(550), 미국→한국(460), 이란→중국(388)</div>
+            <div style="margin-top:6px;color:var(--text);font-size:11px;">한국은 User Country에서 +1,493명 (Medit 본사 소재지 효과), 중국은 User Country에서 -1,457명 (Group 등록 후 다른 국가에서 이용)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fast-Growing Countries -->
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title" style="color:var(--green);">성장 국가 Top 10 (2024 → 2025)</div>
+      <div class="chart-subtitle">연간 가입자 200명 이상 국가 | 2024년 대비 2025년 증가율 순</div>
+      <div class="chart-container tall">
+        <canvas id="growthUpChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title" style="color:var(--red);">하락 국가 Top 10 (2024 → 2025)</div>
+      <div class="chart-subtitle">연간 가입자 200명 이상 국가 | 2024년 대비 2025년 감소율 순</div>
+      <div class="chart-container tall">
+        <canvas id="growthDownChart"></canvas>
+      </div>
+    </div>
+  </div>
+
   <!-- Insights -->
   <div class="insights">
     <h3>📊 핵심 인사이트</h3>
@@ -492,7 +663,7 @@
       </div>
       <div class="insight-item">
         <span class="insight-icon">⚠️</span>
-        <div><strong>비활성 그룹 37.7%:</strong> 약 77,575개 그룹이 비활성 상태. 스캐너 미연결 사용자도 48.3%로, 가입 후 실제 사용 전환율 개선 필요.</div>
+        <div><strong>Clinic/Lab 미입력 37.7%:</strong> 약 77,575명이 가입 후 Clinic/Lab 정보를 입력하지 않은 상태. 스캐너 미연결 사용자도 48.3%로, 가입 후 실제 사용 전환율 개선 필요.</div>
       </div>
       <div class="insight-item">
         <span class="insight-icon">🇺🇸</span>
@@ -841,6 +1012,289 @@ new Chart(document.getElementById('clinicLabChart'), {
     }
   }
 });
+
+// Country Comparison Chart
+const ccLabels = ['US','BR','FR','MX','ES','CN','IT','DE','RU','KR','JP','UK','EG','AU','RO'];
+const ccGroup = [28668,19119,12285,11073,8940,8261,8138,7603,7485,6969,6126,4165,4094,3904,3518];
+const ccUser =  [28241,19164,12167,11088,8876,6804,8084,7720,7501,8462,6069,4189,4072,3818,3423];
+const ccIP =    [24183,16463,10882,9952,7978,6954,6876,6561,6805,6864,5582,3462,3464,3370,3131];
+
+new Chart(document.getElementById('countryCompareChart'), {
+  type: 'bar',
+  data: {
+    labels: ccLabels,
+    datasets: [{
+      label: 'Group Country',
+      data: ccGroup,
+      backgroundColor: 'rgba(59,130,246,0.7)',
+      borderRadius: 3,
+      barPercentage: 0.85,
+      categoryPercentage: 0.8,
+    },{
+      label: 'User Country',
+      data: ccUser,
+      backgroundColor: 'rgba(139,92,246,0.7)',
+      borderRadius: 3,
+      barPercentage: 0.85,
+      categoryPercentage: 0.8,
+    },{
+      label: 'IP Country',
+      data: ccIP,
+      backgroundColor: 'rgba(6,182,212,0.7)',
+      borderRadius: 3,
+      barPercentage: 0.85,
+      categoryPercentage: 0.8,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'top',
+        labels: { color: '#FFFFFF', font: { size: 11 }, usePointStyle: true, pointStyle: 'circle' }
+      },
+      tooltip: {
+        backgroundColor: '#1e293b', titleColor: '#e2e8f0', bodyColor: '#e2e8f0',
+        borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 12, cornerRadius: 8,
+        callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}명` }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#E8ECF4', font: { size: 11 } } },
+      y: { beginAtZero: true, ticks: { callback: v => (v/1000)+'K', font: { size: 11 } } }
+    }
+  }
+});
+
+// Retention / Recent Activity Chart
+const retentionLabels = ['7일', '14일', '30일', '60일', '90일', '180일', '365일'];
+const retentionCounts = [76222, 85608, 95943, 106601, 112418, 129365, 151814];
+const retentionPcts = [37.0, 41.6, 46.6, 51.8, 54.6, 62.9, 73.8];
+const dormant = 205730 - 151814;
+
+new Chart(document.getElementById('retentionChart'), {
+  type: 'bar',
+  data: {
+    labels: [...retentionLabels, '1년+\n미접속'],
+    datasets: [{
+      type: 'bar',
+      label: '접속 유저 수',
+      data: [...retentionCounts, dormant],
+      backgroundColor: [...retentionCounts.map((_, i) => {
+        const colors = ['rgba(16,185,129,0.85)','rgba(16,185,129,0.75)','rgba(59,130,246,0.8)','rgba(59,130,246,0.7)','rgba(139,92,246,0.7)','rgba(139,92,246,0.6)','rgba(245,158,11,0.6)'];
+        return colors[i];
+      }), 'rgba(239,68,68,0.5)'],
+      borderRadius: 6,
+      barPercentage: 0.7,
+    }, {
+      type: 'line',
+      label: '전체 대비 %',
+      data: [...retentionPcts, ((dormant)/205730*100).toFixed(1)],
+      borderColor: '#F59E0B',
+      backgroundColor: 'transparent',
+      borderWidth: 2.5,
+      pointBackgroundColor: '#F59E0B',
+      pointRadius: 5,
+      tension: 0.3,
+      yAxisID: 'y1',
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'top',
+        labels: { color: '#E8ECF4', font: { size: 11 }, usePointStyle: true, pointStyle: 'circle' }
+      },
+      tooltip: {
+        backgroundColor: '#1e293b',
+        titleColor: '#e2e8f0',
+        bodyColor: '#e2e8f0',
+        borderColor: 'rgba(255,255,255,0.1)',
+        borderWidth: 1,
+        padding: 12,
+        cornerRadius: 8,
+        callbacks: {
+          label: ctx => {
+            if (ctx.datasetIndex === 0) return `${ctx.parsed.y.toLocaleString()}명`;
+            return `전체의 ${ctx.parsed.y}%`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#E8ECF4', font: { size: 12 } } },
+      y: { beginAtZero: true, ticks: { callback: v => (v/1000)+'K', font: { size: 11 } } },
+      y1: { position: 'right', beginAtZero: true, max: 100, ticks: { callback: v => v+'%', font: { size: 11 } }, grid: { display: false } }
+    }
+  }
+});
+
+// Growth Countries - Top 10 UP
+const upData = [
+  {c:'China',     y24:1543, y25:2748},
+  {c:'Colombia',  y24:377,  y25:562},
+  {c:'S.Korea',   y24:1004, y25:1365},
+  {c:'Vietnam',   y24:418,  y25:552},
+  {c:'Mexico',    y24:3089, y25:4037},
+  {c:'Iraq',      y24:499,  y25:645},
+  {c:'S.Arabia',  y24:316,  y25:406},
+  {c:'UK',        y24:839,  y25:1031},
+  {c:'Germany',   y24:1305, y25:1486},
+  {c:'Brazil',    y24:6227, y25:7048},
+];
+
+function growthLabel(y24, y25) {
+  return `+${((y25-y24)/y24*100).toFixed(0)}%`;
+}
+
+const ttStyle = {backgroundColor:'#1e293b',titleColor:'#e2e8f0',bodyColor:'#e2e8f0',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,padding:12,cornerRadius:8};
+
+new Chart(document.getElementById('growthUpChart'), {
+  type: 'bar',
+  data: {
+    labels: upData.map(d => `${d.c}\n+${((d.y25-d.y24)/d.y24*100).toFixed(0)}%`),
+    datasets: [{
+      label: '2024',
+      data: upData.map(d => d.y24),
+      backgroundColor: 'rgba(255,255,255,0.15)',
+      borderRadius: 4,
+      barPercentage: 0.75,
+      categoryPercentage: 0.8,
+    },{
+      label: '2025',
+      data: upData.map(d => d.y25),
+      backgroundColor: 'rgba(16,185,129,0.7)',
+      borderRadius: 4,
+      barPercentage: 0.75,
+      categoryPercentage: 0.8,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: {
+      legend: { position:'top', labels:{color:'#fff',font:{size:11},usePointStyle:true,pointStyle:'circle'} },
+      tooltip: {...ttStyle, callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.x.toLocaleString()}명`}}
+    },
+    scales: {
+      y: { grid:{display:false}, ticks:{color:'#E8ECF4',font:{size:11}} },
+      x: { beginAtZero:true, ticks:{callback:v=>(v/1000)+'K',font:{size:10}} }
+    }
+  }
+});
+
+// Growth Countries - Top 10 DOWN
+const downData = [
+  {c:'Malaysia',  y24:409,  y25:225},
+  {c:'Turkey',    y24:936,  y25:591},
+  {c:'Russia',    y24:1677, y25:1181},
+  {c:'Philippines',y24:375, y25:276},
+  {c:'UAE',       y24:325,  y25:244},
+  {c:'Japan',     y24:1678, y25:1329},
+  {c:'Italy',     y24:1920, y25:1628},
+  {c:'Australia', y24:775,  y25:628},
+  {c:'Poland',    y24:687,  y25:590},
+  {c:'Spain',     y24:2156, y25:1931},
+];
+
+new Chart(document.getElementById('growthDownChart'), {
+  type: 'bar',
+  data: {
+    labels: downData.map(d => `${d.c}\n${((d.y25-d.y24)/d.y24*100).toFixed(0)}%`),
+    datasets: [{
+      label: '2024',
+      data: downData.map(d => d.y24),
+      backgroundColor: 'rgba(255,255,255,0.15)',
+      borderRadius: 4,
+      barPercentage: 0.75,
+      categoryPercentage: 0.8,
+    },{
+      label: '2025',
+      data: downData.map(d => d.y25),
+      backgroundColor: 'rgba(239,68,68,0.7)',
+      borderRadius: 4,
+      barPercentage: 0.75,
+      categoryPercentage: 0.8,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: {
+      legend: { position:'top', labels:{color:'#fff',font:{size:11},usePointStyle:true,pointStyle:'circle'} },
+      tooltip: {...ttStyle, callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.x.toLocaleString()}명`}}
+    },
+    scales: {
+      y: { grid:{display:false}, ticks:{color:'#E8ECF4',font:{size:11}} },
+      x: { beginAtZero:true, ticks:{callback:v=>(v/1000)+'K',font:{size:10}} }
+    }
+  }
+});
+
+// World Map
+const mapData = {"JP":6126,"DE":7603,"TH":634,"KR":6969,"AU":3904,"MX":11073,"CL":2648,"BE":1250,"US":28668,"EC":1032,"BR":19119,"AR":1301,"IQ":2030,"CR":568,"CO":1409,"TR":3005,"KZ":584,"EG":4094,"GB":4165,"UA":1997,"FR":12285,"ES":8940,"CA":2983,"NL":1171,"RU":7485,"HK":324,"PL":3198,"VN":2035,"RO":3518,"SE":523,"SI":361,"EE":175,"TN":721,"PT":1851,"IT":8138,"UZ":465,"IN":3071,"NZ":443,"AE":869,"PE":2436,"VE":369,"KH":464,"NO":223,"FI":161,"BG":735,"HR":451,"HU":1827,"LV":208,"AZ":320,"GE":127,"AT":677,"TW":1114,"PH":1035,"CN":8261,"CH":694,"GT":617,"LB":358,"AM":238,"MD":227,"BO":241,"PY":122,"ID":294,"MY":1382,"RS":314,"CZ":1310,"DO":372,"JO":387,"SK":339,"BY":167,"DK":277,"MA":781,"DZ":609,"ZA":566,"PR":160,"SA":1443,"GR":776,"OM":94,"IR":2322,"BH":48,"IL":397,"QA":64,"LK":50,"YE":47,"LY":219,"NP":95,"LU":133,"IS":49,"NG":20,"PA":109,"BD":25,"SY":205,"AF":112,"MN":104,"KG":92,"AL":285,"BA":198,"MK":87,"NI":189,"HN":268,"SV":252,"PK":125,"MM":169};
+
+// ISO numeric to alpha-2 mapping for topojson
+const numToAlpha = {"004":"AF","008":"AL","012":"DZ","020":"AD","024":"AO","031":"AZ","032":"AR","036":"AU","040":"AT","044":"BS","048":"BH","050":"BD","051":"AM","056":"BE","060":"BM","064":"BT","068":"BO","070":"BA","072":"BW","076":"BR","084":"BZ","090":"SB","096":"BN","100":"BG","104":"MM","108":"BI","112":"BY","116":"KH","120":"CM","124":"CA","140":"CF","144":"LK","148":"TD","152":"CL","156":"CN","158":"TW","170":"CO","174":"KM","178":"CG","180":"CD","188":"CR","191":"HR","192":"CU","196":"CY","203":"CZ","204":"BJ","208":"DK","214":"DO","218":"EC","818":"EG","222":"SV","226":"GQ","231":"ET","232":"ER","233":"EE","234":"FO","242":"FJ","246":"FI","250":"FR","254":"GF","262":"DJ","266":"GA","268":"GE","270":"GM","275":"PS","276":"DE","288":"GH","300":"GR","304":"GL","308":"GD","312":"GP","320":"GT","324":"GN","328":"GY","332":"HT","340":"HN","344":"HK","348":"HU","352":"IS","356":"IN","360":"ID","364":"IR","368":"IQ","372":"IE","376":"IL","380":"IT","384":"CI","388":"JM","392":"JP","398":"KZ","400":"JO","404":"KE","408":"KP","410":"KR","414":"KW","417":"KG","418":"LA","422":"LB","426":"LS","428":"LV","430":"LR","434":"LY","440":"LT","442":"LU","450":"MG","454":"MW","458":"MY","462":"MV","466":"ML","470":"MT","478":"MR","480":"MU","484":"MX","496":"MN","498":"MD","504":"MA","508":"MZ","512":"OM","516":"NA","524":"NP","528":"NL","540":"NC","554":"NZ","558":"NI","562":"NE","566":"NG","578":"NO","586":"PK","591":"PA","598":"PG","600":"PY","604":"PE","608":"PH","616":"PL","620":"PT","630":"PR","634":"QA","638":"RE","642":"RO","643":"RU","646":"RW","682":"SA","686":"SN","688":"RS","694":"SL","702":"SG","703":"SK","704":"VN","705":"SI","706":"SO","710":"ZA","716":"ZW","724":"ES","728":"SS","729":"SD","740":"SR","748":"SZ","752":"SE","756":"CH","760":"SY","762":"TJ","764":"TH","768":"TG","780":"TT","788":"TN","792":"TR","795":"TM","800":"UG","804":"UA","784":"AE","826":"GB","834":"TZ","840":"US","858":"UY","860":"UZ","862":"VE","887":"YE","894":"ZM","-99":"CY"};
+
+(async () => {
+  try {
+    const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+    const world = await res.json();
+    const countries = topojson.feature(world, world.objects.countries);
+
+    const container = document.getElementById('worldMap');
+    const width = container.clientWidth;
+    const height = 520;
+
+    const svg = d3.select('#worldMap').append('svg')
+      .attr('width', width).attr('height', height)
+      .style('background', 'transparent');
+
+    const projection = d3.geoNaturalEarth1()
+      .fitSize([width, height], countries);
+    const path = d3.geoPath().projection(projection);
+
+    const maxVal = Math.max(...Object.values(mapData));
+    const colorScale = d3.scaleLog()
+      .domain([1, maxVal])
+      .range([0, 1])
+      .clamp(true);
+
+    const colorInterp = (t) => d3.interpolate('#1a1a3e', '#60A5FA')(Math.pow(t, 0.6));
+
+    const tooltip = document.getElementById('mapTooltip');
+
+    svg.selectAll('path')
+      .data(countries.features)
+      .enter().append('path')
+      .attr('d', path)
+      .attr('fill', d => {
+        const code = numToAlpha[d.id] || numToAlpha[String(d.id)];
+        const val = code ? (mapData[code] || 0) : 0;
+        return val > 0 ? colorInterp(colorScale(val)) : '#111827';
+      })
+      .attr('stroke', '#1f2937')
+      .attr('stroke-width', 0.5)
+      .on('mousemove', (event, d) => {
+        const code = numToAlpha[d.id] || numToAlpha[String(d.id)];
+        const val = code ? (mapData[code] || 0) : 0;
+        const name = d.properties?.name || code || 'Unknown';
+        tooltip.innerHTML = `<strong>${name}</strong> (${code || '?'})<br>${val > 0 ? val.toLocaleString() + '명' : 'No data'}`;
+        tooltip.style.display = 'block';
+        tooltip.style.left = (event.clientX + 14) + 'px';
+        tooltip.style.top = (event.clientY - 30) + 'px';
+      })
+      .on('mouseleave', () => { tooltip.style.display = 'none'; });
+  } catch(e) {
+    document.getElementById('worldMap').innerHTML = '<p style="color:var(--text-dim);text-align:center;padding:40px;">지도 로딩 실패 (인터넷 연결 필요)</p>';
+  }
+})();
 </script>
 </body>
 </html>
