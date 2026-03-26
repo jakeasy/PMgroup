@@ -344,9 +344,9 @@
       <div class="kpi-sub">128,155 / 205,730</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">시리얼 등록률</div>
+      <div class="kpi-label">스캐너 연결률</div>
       <div class="kpi-value">51.7%</div>
-      <div class="kpi-sub">106,361명 기기 등록</div>
+      <div class="kpi-sub">106,361명 (최소 1회 이상)</div>
     </div>
   </div>
 
@@ -448,8 +448,8 @@
         </div>
         <div>
           <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;">
-            <span>시리얼 등록</span>
-            <span><strong style="color:var(--accent3)">51.7%</strong> 등록 / <strong style="color:var(--text-dim)">48.3%</strong> 미등록</span>
+            <span>스캐너 연결 (최소 1회)</span>
+            <span><strong style="color:var(--accent3)">51.7%</strong> 연결 / <strong style="color:var(--text-dim)">48.3%</strong> 미연결</span>
           </div>
           <div class="bar-bg" style="height:24px;border-radius:12px;">
             <div style="display:flex;height:100%;border-radius:12px;overflow:hidden;">
@@ -492,7 +492,7 @@
       </div>
       <div class="insight-item">
         <span class="insight-icon">⚠️</span>
-        <div><strong>비활성 그룹 37.7%:</strong> 약 77,575개 그룹이 비활성 상태. 시리얼 미등록 사용자도 48.3%로, 가입 후 실제 사용 전환율 개선 필요.</div>
+        <div><strong>비활성 그룹 37.7%:</strong> 약 77,575개 그룹이 비활성 상태. 스캐너 미연결 사용자도 48.3%로, 가입 후 실제 사용 전환율 개선 필요.</div>
       </div>
       <div class="insight-item">
         <span class="insight-icon">🇺🇸</span>
@@ -752,8 +752,9 @@ new Chart(document.getElementById('regionChart'), {
       legend: {
         position: 'right',
         labels: {
-          padding: 16,
-          font: { size: 12 },
+          padding: 18,
+          color: '#FFFFFF',
+          font: { size: 14, weight: '500' },
           usePointStyle: true,
           pointStyle: 'circle',
           generateLabels: (chart) => {
@@ -762,6 +763,7 @@ new Chart(document.getElementById('regionChart'), {
             return data.labels.map((label, i) => ({
               text: `${label}  ${(data.datasets[0].data[i]/total*100).toFixed(1)}%`,
               fillStyle: data.datasets[0].backgroundColor[i],
+              fontColor: '#FFFFFF',
               strokeStyle: 'transparent',
               pointStyle: 'circle',
               index: i,
